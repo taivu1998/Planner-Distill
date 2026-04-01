@@ -1,0 +1,42 @@
+project:
+  name: "planner-distillation"
+  seed: 3407
+  output_dir: "outputs/checkpoints"
+  logging_dir: "logs"
+
+data:
+  # Synthetic generation settings
+  num_samples: 500
+  train_path: "data/train_plans.jsonl"
+  
+model:
+  base_model: "unsloth/Qwen2.5-7B-Instruct-bnb-4bit"
+  max_seq_length: 4096
+  dtype: null  # Auto-detect (float16 or bfloat16)
+  load_in_4bit: true
+
+lora:
+  r: 64
+  target_modules: 
+    - "q_proj"
+    - "k_proj"
+    - "v_proj"
+    - "o_proj"
+    - "gate_proj"
+    - "up_proj"
+    - "down_proj"
+  lora_alpha: 16
+  lora_dropout: 0
+  bias: "none"
+  use_gradient_checkpointing: "unsloth"
+
+training:
+  batch_size: 2
+  gradient_accumulation_steps: 4
+  warmup_steps: 10
+  num_epochs: 1
+  learning_rate: 2.0e-4
+  logging_steps: 1
+  optim: "adamw_8bit"
+  weight_decay: 0.01
+  lr_scheduler_type: "linear"
